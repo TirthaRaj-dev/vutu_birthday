@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>It's Vutu's Birthday 🎉🥳</title>
+    <style>
+        :root {
+            --header-pink: #f9dbe0;
+            --main-pink: #ff9fb4;
+            --heart-red: rgba(255, 105, 180, 0.7);
+            --soft-gold: #f4e195;
+            --text-color: #555;
+            --shadow: rgba(0,0,0,0.1);
+        }
+
+        /* --- FRONT PAGE STYLES --- */
+        #front-page {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #ff9fb4 0%, #ffc1cc 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 1s ease, visibility 1s;
+        }
+
+        #front-page h1 {
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            font-family: 'Georgia', serif;
+        }
+
+        .start-btn {
+            background-color: white;
+            color: #ff1493;
+            border: none;
+            padding: 20px 50px;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Hide main content initially */
+        #main-wrapper {
+            opacity: 0;
+            transition: opacity 1.5s ease;
+        }
+
+        /* --- YOUR ORIGINAL STYLES --- */
+        body, html {
+            margin: 0; padding: 0;
+            height: 100%; width: 100%;
+            overflow-x: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            position: relative;
+        }
+
+        body {
+            background: linear-gradient(180deg, #fff2f5 0%, #ffe0e9 100%);
+            text-align: center;
+        }
+
+        #heartRainCanvas {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1; pointer-events: none;
+        }
+
+        .content-container {
+            position: relative; z-index: 1;
+            max-width: 1100px; margin: 0 auto;
+            padding-bottom: 50px;
+        }
+
+        header { padding: 70px 20px; color: #d81b60; text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.7); }
+        h1 { font-size: 3.5rem; font-family: 'Georgia', serif; letter-spacing: -1px; }
+        header p { font-size: 1.3rem; margin-top: 10px; opacity: 0.9; }
+
+        section { padding: 40px 20px; }
+        h2 { font-size: 2.2rem; color: #e91e63; margin-bottom: 30px; font-family: 'Georgia', serif; }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px; 
+            padding: 20px;
+            perspective: 1000px;
+        }
+
+        .photo-card {
+            background: white; 
+            padding: 15px 15px 40px 15px;
+            border-radius: 4px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .photo-card:nth-child(odd) { transform: rotate(-3deg); animation-delay: 0.5s; }
+        .photo-card:nth-child(even) { transform: rotate(3deg); animation-delay: 1s; }
+
+        .photo-card:hover { 
+            transform: translateY(-15px) rotate(0deg) scale(1.05); 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            z-index: 10;
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 280px;
+            object-fit: contain;
+            border: 1px solid #eee;
+            background: #fafafa;
+        }
+
+        .photo-card p { 
+            margin-top: 15px; 
+            font-size: 1.1rem; 
+            font-family: 'Brush Script MT', cursive, sans-serif;
+            color: #444; 
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+            100% { transform: translateY(0px) rotate(-2deg); }
+        }
+
+        #lightbox {
+            display: none;
+            position: fixed; z-index: 2000;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            justify-content: center; align-items: center;
+        }
+
+        #lightbox img {
+            max-width: 90%; max-height: 80%;
+            border: 5px solid white; border-radius: 10px;
+            box-shadow: 0 0 20px rgba(255,255,255,0.2);
+        }
+
+        #lightbox-close {
+            position: absolute; top: 20px; right: 30px;
+            color: white; font-size: 40px; font-weight: bold; cursor: pointer;
+        }
+
+        #surprise-area { margin: 60px 0; padding: 20px; }
+
+        .wish-btn {
+            background-color: var(--heart-red); color: white;
+            border: none; padding: 16px 36px; font-size: 1.3rem;
+            border-radius: 50px; cursor: pointer;
+            box-shadow: 0 6px 20px rgba(233, 30, 99, 0.4);
+            transition: all 0.3s ease; font-weight: bold;
+        }
+
+        .wish-btn:hover { background-color: #d81b60; transform: translateY(-3px); }
+
+        #message {
+            margin-top: 30px; font-size: 1.7rem; font-weight: bold;
+            color: #d81b60; opacity: 0; transition: opacity 0.8s ease-in-out, transform 0.8s;
+            max-width: 700px; margin-left: auto; margin-right: auto; display: none;
+            padding: 0 20px;
+        }
+
+        #message.show { display: block; opacity: 1; transform: translateY(10px); }
+
+        footer { margin-top: 40px; padding: 30px; font-style: italic; color: #d81b60; border-top: 1px solid rgba(233, 30, 99, 0.1); }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2.5rem; }
+            .photo-card img { height: 250px; }
+            .wish-btn { font-size: 1.1rem; padding: 14px 28px; }
+            .gallery { gap: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="front-page">
+        <h1>Ready all of you?</h1>
+        <button class="start-btn" onclick="startEverything()">Let's Start! 🎈</button>
+    </div>
+
+    <div id="main-wrapper">
+        <canvas id="heartRainCanvas"></canvas>
+
+        <audio id="bdayMusic" loop>
+            <source src="music3.mp3" type="audio/mpeg">
+        </audio>
+
+        <div id="lightbox" onclick="closeLightbox()">
+            <span id="lightbox-close">&times;</span>
+            <img id="lightbox-img" src="">
+        </div>
+
+        <div class="content-container">
+            <header>
+                <h1>Happy Birthday, VUTU! 🎉🥳🎈</h1>
+                <p>To the best Dustu ever goes to you only 😁</p>
+            </header>
+
+            <section>
+                <h2>Our Best Memories</h2>
+                <div class="gallery">
+                    <div class="photo-card" onclick="openLightbox(this)">
+                        <img src="vutu_pic3.jpeg" alt="Memory 1">
+                        <p>মায়ের আদর মাখা স্নেহ 🪷🌺 </p>
+                    </div>
+                    <div class="photo-card" onclick="openLightbox(this)">
+                        <img src="vutu_pic2.jpeg" alt="Memory 2">
+                        <p>দুষ্টু মিষ্টি হাসি 😀</p>
+                    </div>
+                    <div class="photo-card" onclick="openLightbox(this)">
+                        <img src="vutu_pic1.jpeg" alt="Memory 3">
+                        <p>Busy driver🤩</p>
+                    </div>
+                </div>
+            </section>
+
+            <div id="surprise-area">
+                <button class="wish-btn" onclick="revealSurprise()">A Special Birthday Wish...</button>
+                <div id="message"></div>
+            </div>
+
+            <footer>
+                <p>Made with ❤️ by your Kakaii... </p>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        /* NEW START FUNCTION */
+        function startEverything() {
+            // Play Music
+            const music = document.getElementById('bdayMusic');
+            music.play();
+
+            // Hide Front Page
+            const frontPage = document.getElementById('front-page');
+            frontPage.style.opacity = '0';
+            setTimeout(() => {
+                frontPage.style.visibility = 'hidden';
+            }, 1000);
+
+            // Show Main Content
+            const mainContent = document.getElementById('main-wrapper');
+            mainContent.style.opacity = '1';
+        }
+
+        /* LIGHTBOX FUNCTIONS */
+        function openLightbox(card) {
+            const imgSrc = card.querySelector('img').src;
+            document.getElementById('lightbox-img').src = imgSrc;
+            document.getElementById('lightbox').style.display = 'flex';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').style.display = 'none';
+        }
+
+        /* 1. HEART RAIN CODE */
+        const canvas = document.getElementById('heartRainCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const heartColors = [
+            'rgba(255, 182, 193, 0.5)', 
+            'rgba(255, 105, 180, 0.4)', 
+            'rgba(244, 208, 63, 0.3)', 
+            'rgba(255, 255, 255, 0.6)' 
+        ];
+
+        function Heart() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 8 + 5;
+            this.speedY = Math.random() * 1.5 + 0.5;
+            this.color = heartColors[Math.floor(Math.random() * heartColors.length)];
+            this.wiggle = Math.random() * 1.5;
+            this.wiggleSpeed = Math.random() * 0.03;
+            this.time = Math.random() * 100;
+        }
+
+        Heart.prototype.draw = function() {
+            ctx.fillStyle = this.color;
+            ctx.beginPath();
+            const x = this.x + Math.sin(this.time) * this.wiggle;
+            const y = this.y;
+            const s = this.size;
+            ctx.moveTo(x, y + s / 4);
+            ctx.quadraticCurveTo(x, y, x + s / 4, y);
+            ctx.quadraticCurveTo(x + s / 2, y, x + s / 2, y + s / 4);
+            ctx.quadraticCurveTo(x + s / 2, y, x + s * 3/4, y);
+            ctx.quadraticCurveTo(x + s, y, x + s, y + s / 4);
+            ctx.quadraticCurveTo(x + s, y + s / 2, x + s / 2, y + s * 3/4);
+            ctx.quadraticCurveTo(x, y + s / 2, x, y + s / 4);
+            ctx.fill();
+        };
+
+        Heart.prototype.update = function() {
+            this.y += this.speedY;
+            this.time += this.wiggleSpeed;
+            if (this.y > canvas.height + this.size) {
+                this.y = -this.size;
+                this.x = Math.random() * canvas.width;
+            }
+        };
+
+        const hearts = [];
+        for (let i = 0; i < 60; i++) { hearts.push(new Heart()); }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < hearts.length; i++) {
+                hearts[i].update();
+                hearts[i].draw();
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        /* 2. BIRTHDAY WISH SURPRISE */
+        const wishes = [
+            "হ্যাপি ১st বার্থডে ভুতু! আজকের দিনটা শুধু তোর জন্য—খুব করে কেক মাখবি, জামাকাপড় নষ্ট করবি, আর আমাদের আদর নিতে নিতে অস্থির করে তুলবি। তোর এই ছোট্ট ছোট্ট শয়তানিগুলোই আমাদের জীবনের সেরা উপহার।✨",
+            "নাম তোর ভুতু, কিন্তু তুই যে আমাদের আদরের পুতু! প্রথম একটা বছর তো বেশ ভালোমানুষ সেজে কাটালি, এবার দেখব দ্বিতীয় বছরে তুই কত নতুন নতুন বদমাইশি শিখিস। অনেক আদর তোর জন্য",
+            "শুভ জন্মদিন আমাদের ভুতুকে! ১ বছরের মধ্যেই তুই ঘরের সব জিনিস ওলটপালট করার ডিগ্রি পেয়ে গেছিস। দোয়া করি বড় হয়ে তুই বড় কোনো দুষ্টুমিতে গোল্ড মেডেল পাস! অনেক বড় হ বাবা।",
+            "আমাদের বাড়ির সবচেয়ে সুন্দর ‘সন্ত্রাস’ ভুতুর আজ ১ বছর পূর্ণ হলো! আজকের দিনে তুই যত খুশি দেওয়ালে আঁিবুকি কাট আর যত খুশি চিৎকার কর, কেউ তোকে বকবে না। আজ তোর সব অপরাধ মাফ!🤩 🌟",
+            "হ্যাপি ফার্স্ট বার্থডে ভুতু সোনা! তোর ওই দু-পাটি দাঁতের মিষ্টি হাসি দিয়ে তো সবার মন চুরি করে নিলি।",
+            "শুভ জন্মদিন ভুতু! গত ৩৬৫ দিন ধরে তুই আমাদের ঘুম হারাম করেছিস, আর আমরা পাগলের মতো তোকে ভালোবেসে গেছি। তোর এই মিষ্টি শয়তানি যেন কোনোদিন বন্ধ না হয়✨🎂",
+            "শুভ জন্মদিন আমাদের বাড়ির ছোট্ট মিষ্টি ভূত ভুতু! তোর বয়স মাত্র ১ হলো ঠিকই, কিন্তু এরই মধ্যে তুই পুরো বাড়িটাকে তোর আঙুলে নাচাচ্ছিস। এইভাবেই সারা জীবন আমাদের ওপর রাজত্ব করিস আর আমাদের জ্বালিয়ে মারিস!"
+        ];
+
+        let messageVisible = false;
+
+        function revealSurprise() {
+            const msgDiv = document.getElementById('message');
+            // Ensure music is playing if it wasn't already
+            document.getElementById('bdayMusic').play();
+            if(!messageVisible) {
+                msgDiv.style.display = 'block';
+                const randomWish = wishes[Math.floor(Math.random() * wishes.length)];
+                msgDiv.innerText = randomWish;
+                setTimeout(() => { msgDiv.classList.add('show'); }, 10);
+                messageVisible = true;
+            } else {
+                const randomWish = wishes[Math.floor(Math.random() * wishes.length)];
+                msgDiv.innerText = randomWish;
+            }
+        }
+    </script>
+</body>
+</html>
